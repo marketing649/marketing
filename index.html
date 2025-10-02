@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cause & Effect Matching Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 20px;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    .game-container {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 30px;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .column {
+      flex: 1;
+      min-width: 300px;
+    }
+
+    .item, .drop-zone {
+      padding: 10px 15px;
+      margin: 10px 0;
+      background: white;
+      border: 2px solid #ccc;
+      border-radius: 5px;
+      cursor: grab;
+      transition: background 0.3s, border 0.3s;
+    }
+
+    .drop-zone {
+      min-height: 40px;
+      background: #eaf1f8;
+    }
+
+    .drop-zone.filled {
+      background: #d4edda;
+    }
+
+    .item.dragging {
+      opacity: 0.5;
+    }
+
+    .result {
+      margin-top: 20px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    button {
+      display: block;
+      margin: 30px auto 0;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Match the Problem to Its Effect</h2>
+
+  <div class="game-container">
+    <div class="column" id="problems">
+      <h3>Problems</h3>
+      <div class="item" draggable="true" data-match="1">Worn brakes</div>
+      <div class="item" draggable="true" data-match="2">Clogged filter</div>
+      <div class="item" draggable="true" data-match="3">Ignored warning light</div>
+      <div class="item" draggable="true" data-match="4">Regular servicing</div>
+    </div>
+
+    <div class="column" id="effects">
+      <h3>Effects</h3>
+      <div class="drop-zone" data-match="1">Risk of accidents</div>
+      <div class="drop-zone" data-match="2">Lower efficiency</div>
+      <div class="drop-zone" data-match="3">System failure</div>
+      <div class="drop-zone" data-match="4">Extended lifespan</div>
+    </div>
+  </div>
+
+  <button onclick="checkAnswers()">Check Answers</button>
+  <div class="result" id="result"></div>
+
+  <script>
+    const items = document.querySelectorAll('.item');
+    const zones = document.querySelectorAll('.drop-zone');
+    let draggedItem = null;
+
+    items.forEach(item => {
+      item.addEventListener('dragstart', () => {
+        draggedItem = item;
+        setTimeout(() => item.classList.add('dragging'), 0);
+      });
+
+      item.addEventListener('dragend', () => {
+        item.classList.remove('dragging');
+      });
+    });
+
+    zones.forEach(zone => {
+      zone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        zone.style.borderColor = '#007bff';
+      });
+
+      zone.addEventListener('dragleave', () => {
+        zone.style.borderColor = '#ccc';
+      });
+
+      zone.addEventListener('drop', () => {
+        zone.style.borderColor = '#ccc';
+        if (zone.firstChild) {
+          zone.removeChild(zone.firstChild); // Replace existing item
+        }
+        zone.appendChild(draggedItem);
+        zone.classList.add('filled');
+      });
+    });
+
+    function checkAnswers() {
+      let correct = 0;
+      zones.forEach(zone => {
+        const dropped = zone.querySelector('.item');
+        if (dropped && dropped.dataset.match === zone.dataset.match) {
+          zone.style.background = '#d4edda'; // Green
+          zone.style.borderColor = '#28a745';
+          correct++;
+        } else {
+          zone.style.background = '#f8d7da'; // Red
+          zone.style.borderColor = '#dc3545';
+        }
+      });
+
+      const result = document.getElementById('result');
+      if (correct === zones.length) {
+        result.textContent = "✅ All correct! Great job!";
+        result.style.color = "#28a745";
+      } else {
+        result.textContent = `❌ You got ${correct} out of ${zones.length} correct. Try again!`;
+        result.style.color = "#dc3545";
+      }
+    }
+  </script>
+
+</body>
+</html>
